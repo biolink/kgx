@@ -893,6 +893,8 @@ def _sanitize_import_property(key: str, value: Any, list_delimiter: str) -> Any:
                 value_set.add(entry)
             new_value = sorted(list(value_set))
         elif column_types[key] == bool:
+            if isinstance(value, str) and value.strip().lower() in {"false", "0"}:
+                return False
             try:
                 new_value = bool(value)
             except:

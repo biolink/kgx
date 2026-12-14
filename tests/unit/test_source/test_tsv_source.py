@@ -1,5 +1,7 @@
 import os
 
+import pytest
+
 from kgx.source import TsvSource
 from kgx.transformer import Transformer
 from tests import RESOURCE_DIR
@@ -38,6 +40,27 @@ def test_read_tsv():
     assert e1["predicate"] == "biolink:related_to"
     assert e1["relation"] == "biolink:related_to"
     assert "PMID:1" in e1["publications"]
+
+
+@pytest.mark.parametrize("file_format, delimiter", [("tsv", "\t"), ("csv", ",")])
+def test_read_delimited_negated(tmp_path, file_format, delimiter):
+    """
+    Read TSV and CSV edges with explicit False/True negated values using TsvSource.
+    """
+    path = tmp_path / f"edges.{file_format}"
+    path.write_text(
+        delimiter.join(["subject", "predicate", "object", "negated"])
+        + "\n"
+        + delimiter.join(["TEST:1", "biolink:related_to", "TEST:2", "False"])
+        + "\n"
+        + delimiter.join(["TEST:3", "biolink:related_to", "TEST:4", "True"])
+        + "\n"
+    )
+    source = TsvSource(Transformer())
+    edges = [rec for rec in source.parse(filename=str(path), format=file_format) if rec]
+    assert len(edges) == 2
+    assert edges[0][-1]["negated"] is False
+    assert edges[1][-1]["negated"] is True
 
 
 def test_read_csv():
