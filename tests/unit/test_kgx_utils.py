@@ -309,6 +309,14 @@ def test_sanitize_import1(query):
         (("negated", "True"), True),
         (("negated", True), True),
         (("negated", True), True),
+        (("negated", "False"), False),
+        (("negated", "false"), False),
+        (("negated", " FaLsE "), False),
+        (("negated", "0"), False),
+        (("negated", "unexpected"), True),
+        (("negated", False), False),
+        (("negated", 0), False),
+        (("negated", 1), True),
         (("xref", {"a", "b", "c"}), ["a", "b", "c"]),
         (("xref", "a|b|c"), ["a", "b", "c"]),
         (("valid", "True"), "True"),
@@ -328,7 +336,7 @@ def test_sanitize_import2(query):
         for x in query[1]:
             assert x in value
     elif isinstance(query[1], bool):
-        assert query[1] == value
+        assert value is query[1]
     else:
         assert query[1] in value
 
